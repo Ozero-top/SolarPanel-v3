@@ -121,7 +121,10 @@ func (h *SettingsHandler) List(w http.ResponseWriter, r *http.Request) {
 	m := make(map[string]string)
 	for rows.Next() {
 		var row SettingRow
-		rows.Scan(&row.ID, &row.ConfigName, &row.ConfigValue)
+		if err := rows.Scan(&row.ID, &row.ConfigName, &row.ConfigValue); err != nil {
+			Err(w, http.StatusInternalServerError, 1, "读取设置失败")
+			return
+		}
 		if !isAdmin && sensitiveSettingKeys[row.ConfigName] {
 			continue
 		}

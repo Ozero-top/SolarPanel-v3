@@ -77,46 +77,6 @@ body.has-wallpaper .style-fx {
   50% { transform: translate(-3vw, -2vw) scale(0.96); }
 }
 
-:root:not([data-style]) .style-fx::before,
-:root:not([data-style]) .style-fx::after,
-:root[data-style='soft'] .style-fx::before,
-:root[data-style='soft'] .style-fx::after {
-  content: '';
-  position: absolute;
-  filter: blur(72px);
-  border-radius: 50%;
-  animation: fx-soft-a 32s ease-in-out infinite;
-}
-
-:root:not([data-style]) .style-fx::before,
-:root[data-style='soft'] .style-fx::before {
-  width: 48vw;
-  height: 48vw;
-  left: -14vw;
-  top: -16vw;
-  background: radial-gradient(circle at 42% 42%, rgba(92, 124, 250, 0.38), transparent 65%);
-  opacity: 0.55;
-}
-
-:root:not([data-style]) .style-fx::after,
-:root[data-style='soft'] .style-fx::after {
-  width: 44vw;
-  height: 44vw;
-  right: -12vw;
-  bottom: -16vw;
-  background: radial-gradient(circle at 55% 45%, rgba(139, 92, 246, 0.3), transparent 62%);
-  border-radius: 55% 45% 42% 58% / 50% 55% 45% 50%;
-  animation: fx-soft-b 36s ease-in-out infinite;
-  opacity: 0.45;
-}
-
-:root:not([data-style]) .card,
-:root:not([data-style]) .admin-panel,
-:root[data-style='soft'] .card,
-:root[data-style='soft'] .admin-panel {
-  border-radius: 20px;
-}
-
 
 /* ============================================================
    2) Aurora 动态极光（柔光渐变 · 缓慢流动 · 光环描边） — aurora
@@ -2409,12 +2369,6 @@ body.has-wallpaper .style-fx {
   border-color: var(--edge);
   transform: translate(-2px, -2px);
   box-shadow: var(--nb-sh-hover) var(--nb-sh-hover) 0 var(--accent);
-}
-
-:root[data-style='neo-brutalist'] body .card:active {
-  background: var(--surface-2);
-  transform: translate(var(--nb-sh), var(--nb-sh));
-  box-shadow: none;
 }
 
 :root[data-style='neo-brutalist'] .card .icon {

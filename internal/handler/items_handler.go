@@ -994,10 +994,18 @@ func (h *ItemsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		Fail(w, "参数错误")
 		return
 	}
-	// 快照、全文索引与标签随卡片一起清理（不依赖 FOREIGN KEY 级联是否开启）
+	// 先删主记录，成功后再清理快照、截图与标签，避免删除失败时文件已删卡片残留
+	res, err := db.DB.Exec("DELETE FROM items WHERE id=?", body.ID)
+	if err != nil {
+		Fail(w, "删除失败")
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		Fail(w, "卡片不存在")
+		return
+	}
 	dropClipSnapshotWithFiles(h.cfg, int(body.ID))
 	deleteItemTags(int(body.ID))
-	db.DB.Exec("DELETE FROM items WHERE id=?", body.ID)
 	OK(w, nil)
 }
 
@@ -1065,13 +1073,14 @@ func (h *ItemsHandler) BatchDelete(w http.ResponseWriter, r *http.Request) {
 		if id == 0 {
 			continue
 		}
-		dropClipSnapshotWithFiles(h.cfg, int(id))
-		deleteItemTags(int(id))
+		// 先删主记录，成功后再清理快照与标签，避免删除失败时文件已删卡片残留
 		res, err := db.DB.Exec("DELETE FROM items WHERE id=?", id)
 		if err != nil {
 			continue
 		}
 		if n, _ := res.RowsAffected(); n > 0 {
+			dropClipSnapshotWithFiles(h.cfg, int(id))
+			deleteItemTags(int(id))
 			deleted++
 		}
 	}

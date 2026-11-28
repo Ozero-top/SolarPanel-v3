@@ -29,11 +29,7 @@
       ":root[data-theme='dark']:not([data-style]) .style-fx::after,\n:root[data-theme='dark'][data-style='soft'] .style-fx::after { opacity: 0.24; }",
       ":root:not([data-style]) .card,\n:root:not([data-style]) .admin-panel,\n:root[data-style='soft'] .card,\n:root[data-style='soft'] .admin-panel {\n  border-radius: 20px;\n}",
       "@keyframes fx-soft-a {\n  0%, 100% { transform: translate(0, 0) scale(1); }\n  50% { transform: translate(3vw, 2vw) scale(1.06); }\n}",
-      "@keyframes fx-soft-b {\n  0%, 100% { transform: translate(0, 0) scale(1); }\n  50% { transform: translate(-3vw, -2vw) scale(0.96); }\n}",
-      ":root:not([data-style]) .style-fx::before,\n:root:not([data-style]) .style-fx::after,\n:root[data-style='soft'] .style-fx::before,\n:root[data-style='soft'] .style-fx::after {\n  content: '';\n  position: absolute;\n  filter: blur(72px);\n  border-radius: 50%;\n  animation: fx-soft-a 32s ease-in-out infinite;\n}",
-      ":root:not([data-style]) .style-fx::before,\n:root[data-style='soft'] .style-fx::before {\n  width: 48vw;\n  height: 48vw;\n  left: -14vw;\n  top: -16vw;\n  background: radial-gradient(circle at 42% 42%, rgba(92, 124, 250, 0.38), transparent 65%);\n  opacity: 0.55;\n}",
-      ":root:not([data-style]) .style-fx::after,\n:root[data-style='soft'] .style-fx::after {\n  width: 44vw;\n  height: 44vw;\n  right: -12vw;\n  bottom: -16vw;\n  background: radial-gradient(circle at 55% 45%, rgba(139, 92, 246, 0.3), transparent 62%);\n  border-radius: 55% 45% 42% 58% / 50% 55% 45% 50%;\n  animation: fx-soft-b 36s ease-in-out infinite;\n  opacity: 0.45;\n}",
-      ":root:not([data-style]) .card,\n:root:not([data-style]) .admin-panel,\n:root[data-style='soft'] .card,\n:root[data-style='soft'] .admin-panel {\n  border-radius: 20px;\n}"
+      "@keyframes fx-soft-b {\n  0%, 100% { transform: translate(0, 0) scale(1); }\n  50% { transform: translate(-3vw, -2vw) scale(0.96); }\n}"
     ]
   },
   "soft-mini": {
@@ -1295,7 +1291,6 @@
       ":root[data-style='neo-brutalist'] ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border: 3px solid var(--bg-grad); }",
       "@media (prefers-reduced-motion: reduce) { :root[data-style='neo-brutalist'] *, :root[data-style='neo-brutalist'] *::before, :root[data-style='neo-brutalist'] *::after { animation: none !important; transition-duration: 1ms !important; } }",
       ":root[data-style='neo-brutalist'] body .card:hover {\n  background: var(--surface);\n  border-color: var(--edge);\n  transform: translate(-2px, -2px);\n  box-shadow: var(--nb-sh-hover) var(--nb-sh-hover) 0 var(--accent);\n}",
-      ":root[data-style='neo-brutalist'] body .card:active {\n  background: var(--surface-2);\n  transform: translate(var(--nb-sh), var(--nb-sh));\n  box-shadow: none;\n}",
       ":root[data-style='neo-brutalist'] .card .icon {\n  width: 42px;\n  height: 42px;\n  background: var(--surface);\n  color: var(--text);\n  border: 3px solid var(--edge);\n  box-shadow: 3px 3px 0 var(--sh-dark);\n}",
       ":root[data-style='neo-brutalist'] .card:hover .icon {\n  background: var(--accent);\n  color: var(--on-accent);\n  border-color: var(--edge);\n  transform: none;\n  box-shadow: 4px 4px 0 var(--sh-dark);\n}",
       ":root[data-style='neo-brutalist'] .group-head h2 {\n  background: var(--text);\n  color: var(--surface);\n  border: 3px solid var(--edge);\n  box-shadow: 3px 3px 0 var(--accent);\n  font-size: 14px;\n  letter-spacing: 0.04em;\n}",

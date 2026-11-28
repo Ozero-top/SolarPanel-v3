@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -114,7 +115,10 @@ func (h *ClipHandler) authenticate(w http.ResponseWriter, r *http.Request) (*cli
 		Scopes: map[string]bool{"clip:write": true, "clip:read": true, "groups:read": true},
 	}
 	var username, name string
-	db.DB.QueryRow("SELECT username, name FROM users WHERE id = ?", sess.UID).Scan(&username, &name)
+	if err := db.DB.QueryRow("SELECT username, name FROM users WHERE id = ?", sess.UID).Scan(&username, &name); err != nil {
+		Err(w, http.StatusUnauthorized, 1, "会话用户不存在")
+		return nil, false
+	}
 	p.Username, p.Name = username, name
 	return p, true
 }
@@ -307,7 +311,10 @@ func (h *ClipHandler) createClip(w http.ResponseWriter, r *http.Request, p *clip
 	if err != nil {
 		return nil, http.StatusInternalServerError, "保存卡片失败"
 	}
-	newID, _ := res.LastInsertId()
+	newID, err := res.LastInsertId()
+	if err != nil || newID <= 0 {
+		return nil, http.StatusInternalServerError, "保存卡片失败"
+	}
 	item, err := loadItem(int(newID))
 	if err != nil {
 		return nil, http.StatusInternalServerError, "保存卡片失败"
@@ -399,12 +406,18 @@ func (h *ClipHandler) Delete(w http.ResponseWriter, r *http.Request) {
 			failed++
 			continue
 		}
-		dropClipSnapshotWithFiles(h.cfg, id)
-		deleteItemTags(id)
-		if _, err := db.DB.Exec("DELETE FROM items WHERE id = ?", id); err != nil {
+		// 先删主记录，成功后再清理快照与标签，避免删除失败时文件已删卡片残留
+		res, err := db.DB.Exec("DELETE FROM items WHERE id = ?", id)
+		if err != nil {
 			failed++
 			continue
 		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			failed++
+			continue
+		}
+		dropClipSnapshotWithFiles(h.cfg, id)
+		deleteItemTags(id)
 		deleted++
 		auditClip(w, r, p, "undo", "success", id)
 	}
@@ -596,7 +609,10 @@ func resolveClipGroup(cfg *config.Config, id int, name string) (int, string, int
 	if err != nil {
 		return 0, "", http.StatusInternalServerError, "创建默认分组失败"
 	}
-	newID, _ := res.LastInsertId()
+	newID, err := res.LastInsertId()
+	if err != nil || newID <= 0 {
+		return 0, "", http.StatusInternalServerError, "创建默认分组失败"
+	}
 	return int(newID), inbox, 0, ""
 }
 
@@ -635,5 +651,7 @@ func CleanupClipRequests() {
 	if db.DB == nil {
 		return
 	}
-	db.DB.Exec("DELETE FROM clip_requests WHERE created_at < datetime('now','localtime','-1 day')")
+	if _, err := db.DB.Exec("DELETE FROM clip_requests WHERE created_at < datetime('now','localtime','-1 day')"); err != nil {
+		log.Printf("[clip] 清理幂等记录失败: %v", err)
+	}
 }

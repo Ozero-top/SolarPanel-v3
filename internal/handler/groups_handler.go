@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"solarpanel/internal/auth"
+	"solarpanel/internal/config"
 	"solarpanel/internal/db"
 )
 
@@ -37,7 +38,13 @@ func sanitizeGroupIcon(s string) string {
 	return s
 }
 
-type GroupsHandler struct{}
+type GroupsHandler struct {
+	cfg *config.Config
+}
+
+func NewGroupsHandler(cfg *config.Config) *GroupsHandler {
+	return &GroupsHandler{cfg: cfg}
+}
 
 type ItemGroupRow struct {
 	ID          int    `json:"id"`
@@ -276,11 +283,51 @@ func (h *GroupsHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		Fail(w, "参数错误")
 		return
 	}
+	tx, err := db.DB.Begin()
+	if err != nil {
+		Fail(w, "删除失败")
+		return
+	}
+	defer tx.Rollback()
+
+	// 先取分组下全部卡片 id，事务提交后再据此清理快照、截图与标签
+	ids := make([]int, 0, 64)
+	rows, err := tx.Query("SELECT id FROM items WHERE group_id=?", body.ID)
+	if err != nil {
+		Fail(w, "删除失败")
+		return
+	}
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err == nil {
+			ids = append(ids, id)
+		}
+	}
+	rows.Close()
+
 	// 级联处理：子分组升级为顶级（parent_id=0），避免悬空 parent_id
-	db.DB.Exec("UPDATE item_groups SET parent_id=0 WHERE parent_id=?", body.ID)
-	// 级联删 items（悬空外键清理）
-	db.DB.Exec("DELETE FROM items WHERE group_id=?", body.ID)
-	db.DB.Exec("DELETE FROM item_groups WHERE id=?", body.ID)
+	if _, err := tx.Exec("UPDATE item_groups SET parent_id=0 WHERE parent_id=?", body.ID); err != nil {
+		Fail(w, "删除失败")
+		return
+	}
+	if _, err := tx.Exec("DELETE FROM items WHERE group_id=?", body.ID); err != nil {
+		Fail(w, "删除失败")
+		return
+	}
+	if _, err := tx.Exec("DELETE FROM item_groups WHERE id=?", body.ID); err != nil {
+		Fail(w, "删除失败")
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		Fail(w, "删除失败")
+		return
+	}
+
+	// 主记录删除成功后才清理附属资源，避免删除失败时截图文件已物理删除
+	for _, id := range ids {
+		dropClipSnapshotWithFiles(h.cfg, id)
+		deleteItemTags(id)
+	}
 	OK(w, nil)
 }
 

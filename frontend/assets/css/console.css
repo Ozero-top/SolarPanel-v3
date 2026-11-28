@@ -6,7 +6,6 @@
 /* ---------- 皮肤变量 ---------- */
 body[data-admin-skin='aurora'] {
   --page-bg: #0a0e17;
-  --page-bg-2: #0d1220;
   --glow-a: radial-gradient(circle at 40% 40%, rgba(91, 140, 255, 0.22), rgba(91, 140, 255, 0) 68%);
   --glow-b: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.18), rgba(139, 92, 246, 0) 70%);
   --sidebar-bg: rgba(13, 18, 29, 0.82);
@@ -57,7 +56,6 @@ body[data-admin-skin='aurora'] {
 
 body[data-admin-skin='neon'] {
   --page-bg: #07050f;
-  --page-bg-2: #0b0716;
   --glow-a: radial-gradient(circle at 40% 40%, rgba(177, 108, 255, 0.26), rgba(177, 108, 255, 0) 68%);
   --glow-b: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.2), rgba(34, 211, 238, 0) 70%);
   --sidebar-bg: rgba(12, 8, 24, 0.86);
@@ -107,7 +105,6 @@ body[data-admin-skin='neon'] {
 
 body[data-admin-skin='element'] {
   --page-bg: #f4f6fb;
-  --page-bg-2: #eef2f9;
   --glow-a: radial-gradient(circle at 40% 40%, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0) 68%);
   --glow-b: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.07), rgba(99, 102, 241, 0) 70%);
   --sidebar-bg: #ffffff;

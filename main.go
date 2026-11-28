@@ -266,7 +266,7 @@ func main() {
 	publicHandler := handler.NewPublicHandler(cfg)
 	newsHandler := &handler.NewsHandler{}
 	settingsHandler := &handler.SettingsHandler{}
-	groupsHandler := &handler.GroupsHandler{}
+	groupsHandler := handler.NewGroupsHandler(cfg)
 	itemsHandler := handler.NewItemsHandler(cfg)
 	backupHandler := handler.NewBackupHandler(cfg)
 	userHandler := &handler.UserHandler{}
@@ -311,9 +311,6 @@ func main() {
 		// 稍有重试/切换视图就会 429；放宽到 120 次/分
 		api.With(rateLimitMW("news", 120, 60)).Post("/news.php", newsHandler.Dispatch)
 		api.With(rateLimitMW("news", 120, 60)).Get("/news.php", newsHandler.Dispatch)
-		api.With(rateLimitMW("news", 120, 60)).Get("/news/meta", newsHandler.Sources)
-		api.With(rateLimitMW("news", 120, 60)).Get("/news/all", newsHandler.All)
-		api.With(rateLimitMW("news", 120, 60)).Get("/news/source", newsHandler.Source)
 		api.With(rateLimitMW("wallpaper", 30, 60)).Post("/wallpaper.php", wallpaperHandler.Dispatch)
 		api.With(rateLimitMW("wallpaper", 30, 60)).Get("/wallpaper.php", wallpaperHandler.Dispatch)
 		// 面板轮询 + 详情弹窗 + 多标签页共享同一出口 IP，限流放宽到 240 次/分

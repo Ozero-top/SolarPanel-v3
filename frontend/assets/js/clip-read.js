@@ -20,8 +20,8 @@ function init() {
     return;
   }
   state.id = m[1];
-  $('rd-refetch').addEventListener('click', () => refetch(false));
-  $('rd-capture').addEventListener('click', () => refetch(true));
+  $('rd-refetch').addEventListener('click', refetch);
+  $('rd-capture').addEventListener('click', refetch);
   $('rd-delete').addEventListener('click', removeSnapshot);
 
   // 阅读工具条
@@ -275,9 +275,10 @@ async function load() {
   }
 }
 
-/** 打开即标记已读（失败不影响阅读） */
+/** 打开即标记已读（失败不影响阅读，但要告知用户状态未保存） */
 function markRead() {
-  API.request('/api/v1/clips/' + state.id, { method: 'PATCH', data: { read: true } }).catch(() => { /* 忽略 */ });
+  API.request('/api/v1/clips/' + state.id, { method: 'PATCH', data: { read: true } })
+    .catch(() => setMsg('已读状态未能保存，刷新后可能仍显示未读', 'error'));
 }
 
 function render(data) {
@@ -347,7 +348,8 @@ function render(data) {
   body.textContent = '';
   if (!data.has_snapshot || !c || !c.content_md) {
     $('rd-empty').classList.remove('hidden');
-    $('rd-refetch').classList.remove('hidden');
+    // 无快照时只保留「抓取正文」按钮，避免与顶部「重新抓取」重复
+    $('rd-refetch').classList.add('hidden');
     $('rd-delete').classList.toggle('hidden', !shotPath);
     return;
   }
@@ -372,8 +374,8 @@ function setMsg(text, cls) {
   el.className = 'rd-msg' + (cls ? ' ' + cls : '');
 }
 
-async function refetch(force) {
-  const btn = force ? $('rd-capture') : $('rd-refetch');
+async function refetch(e) {
+  const btn = e && e.currentTarget ? e.currentTarget : $('rd-refetch');
   btn.disabled = true;
   setMsg('正在重新抓取正文…');
   try {

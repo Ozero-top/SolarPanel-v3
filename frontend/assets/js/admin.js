@@ -1726,11 +1726,26 @@ function isSiblingContiguous(list) {
   return true;
 }
 
-/* 批量补图：启动后台任务并轮询进度（并发 4，失败只计数，可随时取消） */
+/* 批量补图：启动后台任务并轮询进度（并发 4，失败只计数，运行中点击按钮可取消） */
+let iconBatchTimer = 0;
+
 async function startIconBatch() {
   const btn = document.getElementById('iconBatchBtn');
-  if (!btn || btn.disabled) return;
+  if (!btn) return;
+  // 运行中再次点击 = 取消
+  if (iconBatchTimer) {
+    btn.disabled = true;
+    try {
+      await API.get(API_BASE + 'items.php?action=favicon_batch_cancel');
+      toast('已请求取消补图', 'success');
+    } catch (e) {
+      toast(e.message || '取消失败', 'error');
+    }
+    btn.disabled = false;
+    return;
+  }
   const label = btn.textContent;
+  const title = btn.title;
   btn.disabled = true;
   btn.textContent = '启动中…';
   try {
@@ -1741,23 +1756,27 @@ async function startIconBatch() {
     toast(e.message || '启动失败', 'error');
     return;
   }
-  toast('已开始补图，进度显示在按钮上', 'success');
-  const timer = setInterval(async () => {
+  toast('已开始补图，进度显示在按钮上，再次点击可取消', 'success');
+  btn.disabled = false;
+  btn.title = '补图中，点击可取消';
+  iconBatchTimer = setInterval(async () => {
     try {
       const st = await API.get(API_BASE + 'items.php?action=favicon_batch_status');
       if (st.running) {
         btn.textContent = `补图中 ${st.ok + st.failed}/${st.total}`;
         return;
       }
-      clearInterval(timer);
-      btn.disabled = false;
+      clearInterval(iconBatchTimer);
+      iconBatchTimer = 0;
       btn.textContent = label;
+      btn.title = title;
       toast(`补图完成：成功 ${st.ok}，失败 ${st.failed}`, st.failed ? 'error' : 'success');
       await loadItems();
     } catch (e) {
-      clearInterval(timer);
-      btn.disabled = false;
+      clearInterval(iconBatchTimer);
+      iconBatchTimer = 0;
       btn.textContent = label;
+      btn.title = title;
     }
   }, 1000);
 }

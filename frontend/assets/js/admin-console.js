@@ -205,6 +205,8 @@
   }
 
   /* ================= 顶栏 ================= */
+  var clockTimer = 0;
+
   function updateClock() {
     var el = $('csClock');
     if (!el) return;
@@ -235,7 +237,14 @@
     }
 
     updateClock();
-    setInterval(updateClock, 1000);
+    if (clockTimer) clearInterval(clockTimer);
+    clockTimer = setInterval(updateClock, 1000);
+    window.addEventListener('pagehide', function () {
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = 0;
+      }
+    });
     setPageMeta('dashboard');
 
     var who = $('whoami');

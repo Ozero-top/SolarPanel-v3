@@ -13,10 +13,8 @@
 
   /* 动效令牌：统一时长与缓动，避免各主题/组件各自 240ms 线性过渡造成的生硬感 */
   --sp-dur-xs: 96ms;
-  --sp-dur-sm: 160ms;
   --sp-dur-md: 240ms;
   --sp-dur-lg: 360ms;
-  --sp-dur-xl: 520ms;
   --sp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --sp-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --sp-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);

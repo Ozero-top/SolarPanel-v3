@@ -272,12 +272,19 @@ func (h *ClipHandler) Update(w http.ResponseWriter, r *http.Request) {
 		Fail(w, "没有需要更新的字段")
 		return
 	}
+	// 读状态与收藏必须原子更新，避免一次成功一次失败导致 UI 与库不一致
+	tx, err := db.DB.Begin()
+	if err != nil {
+		Err(w, http.StatusInternalServerError, 1, "更新失败")
+		return
+	}
+	defer tx.Rollback()
 	if body.Read != nil {
 		readAt := ""
 		if *body.Read {
 			readAt = db.NowStr()
 		}
-		if _, err := db.DB.Exec(`UPDATE items SET clip_read_at = ? WHERE id = ?`, readAt, id); err != nil {
+		if _, err := tx.Exec(`UPDATE items SET clip_read_at = ? WHERE id = ?`, readAt, id); err != nil {
 			Err(w, http.StatusInternalServerError, 1, "更新失败")
 			return
 		}
@@ -287,16 +294,20 @@ func (h *ClipHandler) Update(w http.ResponseWriter, r *http.Request) {
 		if *body.Starred {
 			starred = 1
 		}
-		if _, err := db.DB.Exec(`UPDATE items SET clip_starred = ? WHERE id = ?`, starred, id); err != nil {
+		if _, err := tx.Exec(`UPDATE items SET clip_starred = ? WHERE id = ?`, starred, id); err != nil {
 			Err(w, http.StatusInternalServerError, 1, "更新失败")
 			return
 		}
 	}
-	readAt, starred := "", false
-	var readAtRaw string
-	var starredRaw int
-	db.DB.QueryRow(`SELECT COALESCE(clip_read_at,''), COALESCE(clip_starred,0) FROM items WHERE id = ?`, id).Scan(&readAtRaw, &starredRaw)
-	readAt = readAtRaw
-	starred = starredRaw == 1
-	OK(w, map[string]any{"id": id, "read_at": readAt, "starred": starred})
+	if err := tx.Commit(); err != nil {
+		Err(w, http.StatusInternalServerError, 1, "更新失败")
+		return
+	}
+	var readAt string
+	var starred int
+	if err := db.DB.QueryRow(`SELECT COALESCE(clip_read_at,''), COALESCE(clip_starred,0) FROM items WHERE id = ?`, id).Scan(&readAt, &starred); err != nil {
+		Err(w, http.StatusInternalServerError, 1, "读取更新结果失败")
+		return
+	}
+	OK(w, map[string]any{"id": id, "read_at": readAt, "starred": starred == 1})
 }
